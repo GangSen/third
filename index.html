@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品性能查询系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #dcfc25 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2575fc 0%, #6a11cb 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .search-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .search-input:focus {
+            border-color: #2575fc;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 117, 252, 0.2);
+        }
+        
+        .search-btn {
+            background: linear-gradient(135deg, #2575fc 0%, #6a11cb 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .search-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .results-section {
+            padding: 20px 30px 30px;
+        }
+        
+        .results-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .results-list {
+            list-style: none;
+        }
+        
+        .result-item {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+            transition: all 0.3s;
+            border-left: 4px solid #2575fc;
+        }
+        
+        .result-item:hover {
+            background-color: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .result-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .result-performance {
+            color: #666;
+        }
+        
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        .footer {
+            padding: 15px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 600px) {
+            .search-box {
+                flex-direction: column;
+            }
+            
+            .search-btn {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>产品性能查询系统</h1>
+            <p>输入产品性能参数，查找对应产品名称</p>
+        </div>
+        
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" class="search-input" id="performanceInput" placeholder="请输入产品性能参数...">
+                <button class="search-btn" id="searchBtn">查询</button>
+            </div>
+        </div>
+        
+        <div class="results-section">
+            <h2 class="results-title">查询结果</h2>
+            <div id="resultsContainer">
+                <div class="no-results">请输入性能参数进行查询</div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>产品性能查询系统 &copy; 2023</p>
+        </div>
+    </div>
+
+    <script>
+        // 模拟Excel数据
+        const productData = [
+            // { name: "YG6A", performance: "松装密度3, 霍尔流速42,密度14.65,洛式硬度92.6,矫顽磁力24.4,钴磁5.25,强度2000" },
+            // { name: "节能处理器B", performance: "2.4GHz, 4核心, 低功耗" },
+            // { name: "图形处理器X", performance: "8GB显存, 256位宽" },
+            // { name: "服务器内存条", performance: "32GB DDR4, 3200MHz" },
+            // { name: "固态硬盘C", performance: "1TB NVMe, 读取3500MB/s" },
+            // { name: "机械硬盘D", performance: "2TB SATA, 7200RPM" },
+            // { name: "主板E", performance: "支持DDR4, 双M.2插槽" },
+            // { name: "电源F", performance: "750W金牌认证, 全模组" },
+            // { name: "散热器G", performance: "双风扇, 240mm水冷" },
+            // { name: "机箱H", performance: "中塔式, 钢化玻璃侧板" }
+            
+        { name: "YG6A", performance: "松装密度3, 霍尔流速42,密度14.65,洛式硬度92.6,矫顽磁力24.4,钴磁5.25,强度2000" },
+        { name: "YG6X", performance: "松装密度3.1, 霍尔流速42,密度14.85,洛式硬度91.9,矫顽磁力19.5,钴磁5.35,强度2200" },
+        { name: "YG8K", performance: "松装密度3, 霍尔流速45,密度14.62,洛式硬度89,矫顽磁力8.8,钴磁7.17,强度2500" },
+        { name: "YG8KX", performance: "松装密度3, 霍尔流速42,密度14.74,洛式硬度89.8,矫顽磁力10.3,钴磁6.53,强度2500" },
+        { name: "YG9C", performance: "松装密度3, 霍尔流速45,密度14.5,洛式硬度87.4,矫顽磁力6.4,钴磁8.3,强度2500" },
+        { name: "YG11C", performance: "松装密度3, 霍尔流速45,密度14.25,洛式硬度86.4,矫顽磁力5.5,钴磁10.4,强度2300" },
+        { name: "YG15", performance: "松装密度3, 霍尔流速45,密度13.95,洛式硬度86.8,矫顽磁力7,钴磁13.3,强度2400" },
+        { name: "YG18A", performance: "松装密度2.9, 霍尔流速45,密度13.64,洛式硬度87.1,矫顽磁力9,钴磁16.7,强度2950" },
+        { name: "ZB40C", performance: "松装密度2.9, 霍尔流速45,密度13.78,洛式硬度85.5,矫顽磁力4.9,钴磁12.4,强度2500" },
+        { name: "ZB45", performance: "松装密度3, 霍尔流速40,密度13.34,洛式硬度84.4,矫顽磁力4.5,钴磁16.2,强度2500" },
+        { name: "ZB45A", performance: "松装密度3, 霍尔流速45,密度13.34,洛式硬度84.4,矫顽磁力4.3,钴磁16.5,强度2500" },
+        { name: "ZB45B", performance: "松装密度3, 霍尔流速40,密度13.29,洛式硬度84.4,矫顽磁力4.5,钴磁16.5,强度2500" },
+        { name: "ZB45C", performance: "松装密度3, 霍尔流速-,密度13.41,洛式硬度83.1,矫顽磁力3.4,钴磁18,强度2500" },
+        { name: "ZB50C", performance: "松装密度3, 霍尔流速-,密度13.23,洛式硬度82.4,矫顽磁力3.2,钴磁20.05,强度2300" },
+        { name: "ZB55C", performance: "松装密度3, 霍尔流速45,密度13.04,洛式硬度81.4,矫顽磁力2.8,钴磁22,强度2300" },
+        { name: "ZB60N", performance: "松装密度-, 霍尔流速-,密度13.25,洛式硬度82,矫顽磁力4,钴磁18.2,强度2000" },
+        { name: "ZB65", performance: "松装密度2.9, 霍尔流速45,密度12.96,洛式硬度83.2,矫顽磁力4.9,钴磁20.1,强度2400" },
+        { name: "ZB75A", performance: "松装密度2.9, 霍尔流速45,密度13.04,洛式硬度81.5,矫顽磁力3.2,钴磁22.7,强度2400" },
+        { name: "ZD30", performance: "松装密度3.2, 霍尔流速45,密度14.41,洛式硬度87.3,矫顽磁力5.7,钴磁9.3,强度2350" },
+        { name: "ZE05", performance: "松装密度3, 霍尔流速45,密度14.78,洛式硬度90.8,矫顽磁力15.5,钴磁4.9,强度2400" },
+        { name: "ZE10", performance: "松装密度3, 霍尔流速45,密度14.78,洛式硬度90,矫顽磁力12.5,钴磁4.6,强度2400" },
+        { name: "ZE20", performance: "松装密度3, 霍尔流速45,密度14.88,洛式硬度90,矫顽磁力9.8,钴磁5.4,强度2400" },
+        { name: "ZE25", performance: "松装密度3, 霍尔流速45,密度14.73,洛式硬度88.3,矫顽磁力8,钴磁6.7,强度2300" },
+        { name: "ZK10UF", performance: "松装密度3, 霍尔流速42,密度14.75,洛式硬度92.6,矫顽磁力26,钴磁5.2,强度2000" },
+        { name: "ZK10UF-1", performance: "松装密度3, 霍尔流速45,密度14.85,洛式硬度91.6,矫顽磁力16,钴磁5.5,强度2100" },
+        { name: "ZK20", performance: "松装密度3.1, 霍尔流速45,密度14.85,洛式硬度90.6,矫顽磁力13,钴磁5.35,强度2300" },
+        { name: "ZK30", performance: "松装密度3, 霍尔流速42,密度14.65,洛式硬度89.7,矫顽磁力11.2,钴磁7.2,强度2300" },
+        { name: "ZK30UF", performance: "松装密度2.8, 霍尔流速45,密度14.33,洛式硬度91.4,矫顽磁力18.5,钴磁9.25,强度2400" },
+        { name: "ZL20", performance: "松装密度3, 霍尔流速40,密度14.75,洛式硬度89.2,矫顽磁力10,钴磁5.9,强度2300" },
+        { name: "ZL35", performance: "松装密度3.1, 霍尔流速45,密度14.35,洛式硬度88.5,矫顽磁力9.5,钴磁9.9,强度2400" },
+        { name: "ZL35.1", performance: "松装密度3, 霍尔流速45,密度13.9,洛式硬度86,矫顽磁力7.5,钴磁13.5,强度1400" },
+        { name: "ZL50A", performance: "松装密度3, 霍尔流速40,密度13.83,洛式硬度87.6,矫顽磁力7.6,钴磁12.5,强度3200" },
+        { name: "ZR20", performance: "松装密度2.9, 霍尔流速45,密度14.15,洛式硬度88.9,矫顽磁力9,钴磁9.7,强度2850" },
+        { name: "ZR30", performance: "松装密度3.05, 霍尔流速45,密度14.1,洛式硬度90,矫顽磁力87.7,钴磁10.6,强度3000" },
+        { name: "ZR50", performance: "松装密度3, 霍尔流速40,密度13.83,洛式硬度87.7,矫顽磁力7.6,钴磁12.5,强度3200" },
+        { name: "ZS30", performance: "松装密度3.05, 霍尔流速45,密度14.65,洛式硬度90.6,矫顽磁力12.8,钴磁7.2,强度2300" },
+        { name: "YG6Z", performance: "松装密度3, 霍尔流速45,密度14.6,洛式硬度90.2,矫顽磁力11,钴磁5.2,强度2000" },
+        { name: "YG8Z", performance: "松装密度3, 霍尔流速45,密度14.59,洛式硬度88.5,矫顽磁力7,钴磁6.9,强度2450" },
+        { name: "YG10CB", performance: "松装密度3, 霍尔流速42,密度14.2,洛式硬度86.5,矫顽磁力6,钴磁10.2,强度2450" },
+        { name: "ZB19C", performance: "松装密度-, 霍尔流速-,密度12.9,洛式硬度79,矫顽磁力-,钴磁16.5,强度-" },
+        { name: "ZB20C", performance: "松装密度3, 霍尔流速45,密度13.3,洛式硬度82,矫顽磁力3,钴磁16.5,强度2000" },
+        { name: "ZB22C", performance: "松装密度3, 霍尔流速45,密度13.13,洛式硬度81.5,矫顽磁力2.5,钴磁18.5,强度2100" },
+        { name: "ZL10A", performance: "松装密度3.1, 霍尔流速45,密度14.3,洛式硬度91.3,矫顽磁力16,钴磁7,强度2200" },
+        { name: "ZL10B", performance: "松装密度3, 霍尔流速45,密度14.45,洛式硬度91.7,矫顽磁力19,钴磁6,强度2300" },
+        { name: "ZL10.3B", performance: "松装密度3, 霍尔流速45,密度14.5,洛式硬度91.7,矫顽磁力21,钴磁4.7,强度2300" },
+        { name: "YG6Q", performance: "松装密度-, 霍尔流速45,密度-,洛式硬度-,矫顽磁力-,钴磁-,强度-" },
+        { name: "YG12Q", performance: "松装密度3.2, 霍尔流速45,密度14.15,洛式硬度83,矫顽磁力2.5,钴磁10.6,强度-" }
+
+        ];
+
+        // 获取DOM元素
+        const performanceInput = document.getElementById('performanceInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // 搜索功能
+        function searchProducts() {
+            const query = performanceInput.value.trim().toLowerCase();
+            
+            if (!query) {
+                resultsContainer.innerHTML = '<div class="no-results">请输入性能参数进行查询</div>';
+                return;
+            }
+            
+            // 过滤匹配的产品
+            const matchedProducts = productData.filter(product => 
+                product.performance.toLowerCase().includes(query)
+            );
+            
+            // 显示结果
+            if (matchedProducts.length === 0) {
+                resultsContainer.innerHTML = '<div class="no-results">未找到匹配的产品</div>';
+            } else {
+                let resultsHTML = '<ul class="results-list">';
+                
+                matchedProducts.forEach(product => {
+                    // 高亮匹配的文本
+                    const highlightedPerformance = product.performance.replace(
+                        new RegExp(query, 'gi'), 
+                        match => `<span class="highlight">${match}</span>`
+                    );
+                    
+                    resultsHTML += `
+                        <li class="result-item">
+                            <div class="result-name">${product.name}</div>
+                            <div class="result-performance">性能: ${highlightedPerformance}</div>
+                        </li>
+                    `;
+                });
+                
+                resultsHTML += '</ul>';
+                resultsContainer.innerHTML = resultsHTML;
+            }
+        }
+
+        // 事件监听
+        searchBtn.addEventListener('click', searchProducts);
+        
+        performanceInput.addEventListener('keyup', event => {
+            if (event.key === 'Enter') {
+                searchProducts();
+            }
+        });
+        
+        // 初始加载时显示所有产品
+        // window.addEventListener('DOMContentLoaded', () => {
+        //     let resultsHTML = '<ul class="results-list">';
+            
+        //     productData.forEach(product => {
+        //         resultsHTML += `
+        //             <li class="result-item">
+        //                 <div class="result-name">${product.name}</div>
+        //                 <div class="result-performance">性能: ${product.performance}</div>
+        //             </li>
+        //         `;
+        //     });
+            
+        //     resultsHTML += '</ul>';
+        //     resultsContainer.innerHTML = resultsHTML;
+        // });
+    </script>
+</body>
+</html>
